@@ -1,1 +1,61 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Platformer Single Screen</title><link rel="stylesheet" href="styles.css"></head><body><main class="app"><h1>Platformer Single Screen</h1><div class="hud"><span id="stats">Coins: 0 / 5</span></div><canvas id="g" width="900" height="520"></canvas><p id="msg">A/D or arrows to move, W/Up/Space to jump.</p></main><script src="script.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Platformer Single Screen</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app">
+    <header class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Precision Platformer</p>
+        <h1>Platformer Single Screen</h1>
+        <p class="intro">Collect every coin, dodge patrol drones, and reach the exit with responsive touch controls built for a small phone.</p>
+      </div>
+
+      <div class="hero-actions">
+        <button id="restartBtn" type="button">Restart Run</button>
+      </div>
+    </header>
+
+    <section class="hud" aria-label="Game stats">
+      <article class="stat-card">
+        <span class="stat-label">Coins</span>
+        <strong id="coinsValue">0 / 5</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Deaths</span>
+        <strong id="deathsValue">0</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Time</span>
+        <strong id="timeValue">0.0s</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">State</span>
+        <strong id="statusValue" data-state="running">Running</strong>
+      </article>
+    </section>
+
+    <section class="board-card">
+      <div class="board-wrap wide">
+        <canvas id="g" width="900" height="520" aria-label="Platformer level"></canvas>
+      </div>
+      <p id="msg">Collect all five coins, then reach the glowing exit door on the final ledge.</p>
+    </section>
+
+    <section class="action-row">
+      <div class="button-cluster" aria-label="Touch controls">
+        <button id="leftBtn" class="ghost" type="button">Left</button>
+        <button id="jumpBtn" type="button">Jump</button>
+        <button id="rightBtn" class="ghost" type="button">Right</button>
+      </div>
+      <p class="legend">Coyote time and buffered jumps make the phone controls forgiving without flattening the level.</p>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
