@@ -5,6 +5,7 @@ const MOVE_ACCEL = 1350;
 const MOVE_FRICTION = 1100;
 const MAX_SPEED_X = 235;
 const JUMP_VELOCITY = -370;
+const AIR_JUMP_VELOCITY = -330;
 
 const canvas = document.getElementById("g");
 const ctx = canvas.getContext("2d");
@@ -294,6 +295,7 @@ const coinSpawns = [
 const hazardTemplates = [
   { x: 260, y: 404, radius: 12, minX: 168, maxX: 288, speed: 120, direction: 1 },
   { x: 652, y: 256, radius: 12, minX: 602, maxX: 720, speed: 138, direction: -1 },
+  { x: 450, y: 314, radius: 10, minY: 274, maxY: 338, speed: 98, direction: 1, axis: "y" },
 ];
 
 let player;
@@ -316,6 +318,7 @@ function resetPlayer() {
     onGround: false,
     coyoteTimer: 0,
     jumpBuffer: 0,
+    airJumps: 1,
     facing: 1,
   };
 }
@@ -384,6 +387,11 @@ function updatePlayer(dt) {
     player.onGround = false;
     player.jumpBuffer = 0;
     player.coyoteTimer = 0;
+  } else if (player.jumpBuffer > 0 && player.airJumps > 0) {
+    player.velocityY = AIR_JUMP_VELOCITY;
+    player.airJumps -= 1;
+    player.jumpBuffer = 0;
+    msgEl.textContent = "Air jump spent. Land cleanly to recharge it.";
   }
 
   const previousY = player.y;
@@ -415,18 +423,30 @@ function updatePlayer(dt) {
 
   if (player.onGround) {
     player.coyoteTimer = 0.12;
+    player.airJumps = 1;
   }
 }
 
 function updateHazards(dt) {
   for (const hazard of hazards) {
-    hazard.x += hazard.speed * hazard.direction * dt;
-    if (hazard.x < hazard.minX) {
-      hazard.x = hazard.minX;
-      hazard.direction = 1;
-    } else if (hazard.x > hazard.maxX) {
-      hazard.x = hazard.maxX;
-      hazard.direction = -1;
+    if (hazard.axis === "y") {
+      hazard.y += hazard.speed * hazard.direction * dt;
+      if (hazard.y < hazard.minY) {
+        hazard.y = hazard.minY;
+        hazard.direction = 1;
+      } else if (hazard.y > hazard.maxY) {
+        hazard.y = hazard.maxY;
+        hazard.direction = -1;
+      }
+    } else {
+      hazard.x += hazard.speed * hazard.direction * dt;
+      if (hazard.x < hazard.minX) {
+        hazard.x = hazard.minX;
+        hazard.direction = 1;
+      } else if (hazard.x > hazard.maxX) {
+        hazard.x = hazard.maxX;
+        hazard.direction = -1;
+      }
     }
 
     if (circleHitsPlayer(hazard)) {
@@ -519,9 +539,10 @@ function drawCoins() {
     if (coin.collected) {
       continue;
     }
+    const pulse = 1 + Math.sin(elapsed * 5 + coin.x) * 0.12;
     ctx.fillStyle = "#fbbf24";
     ctx.beginPath();
-    ctx.arc(coin.x, coin.y, 9, 0, Math.PI * 2);
+    ctx.arc(coin.x, coin.y, 9 * pulse, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = "#fef3c7";
     ctx.stroke();
